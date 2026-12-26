@@ -66,6 +66,18 @@ test('existing project check cannot bypass the kit runner', t => {
   write(root, '.actionplan/in-progress/open.md', '## Open questions\n- Unanswered\n');
   ok(run(['make', 'check'], root)); fail(run(['node', '.actionplan/scripts/check.cjs'], root));
 });
+test('import-cycles selftest is independent of the installed source directories', t => {
+  const root = project(t), gate = ['node', '.actionplan/scripts/gates/import-cycles.cjs'];
+  const cfg = path.join(root, '.actionplan/config.json'), data = JSON.parse(fs.readFileSync(cfg));
+  data.srcDirs = ['web/src', 'shopfloor/src'];
+  fs.writeFileSync(cfg, JSON.stringify(data));
+  write(root, 'web/src/a.ts', "import { b } from '../../shopfloor/src/b'\nexport const a = 1\n");
+  write(root, 'shopfloor/src/b.ts', "import { a } from '../../web/src/a'\nexport const b = 2\n");
+  ok(run([...gate, '--selftest'], root));
+  assert.match(fail(run(gate, root)).stderr, /cycle \(2\)/);
+  write(root, 'shopfloor/src/b.ts', 'export const b = 2\n');
+  ok(run(gate, root));
+});
 test('claims and releases are owner checked; stage preserves locks; resume is idempotent', t => {
   const root = project(t); plan(root); ok(lock(root, 'claim'));
   fail(lock(root, 'claim', 1, 'intruder')); fail(lock(root, 'release', 1, 'intruder'));
