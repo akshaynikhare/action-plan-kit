@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Fix the `import-cycles` selftest for projects with custom `srcDirs`.
 - Reposition the site and README around spec-driven development for Claude Code.
 - Add JSON-LD structured data (software, how-to, command list, FAQ) and an on-page FAQ section.
 - Add Open Graph image dimensions, robots/theme-color metadata and an explicit AI-crawler allowlist.
