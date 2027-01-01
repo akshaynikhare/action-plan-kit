@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `no-plan-refs` skips gitignored files in git work trees and no longer walks `target/`, `vendor/`, `.venv/` or `.dart_tool/`.
 - Fix the `import-cycles` selftest for projects with custom `srcDirs`.
 - Reposition the site and README around spec-driven development for Claude Code.
 - Add JSON-LD structured data (software, how-to, command list, FAQ) and an on-page FAQ section.

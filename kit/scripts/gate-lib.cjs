@@ -3,6 +3,7 @@
 // Semantics: keys are content-fingerprinted; --update only shrinks (growth needs --bootstrap --plan <id>);
 // every baseline change appends to trend/gates.tsv; --selftest must fail on a planted violation first.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
+const { spawnSync } = require('child_process');
 
 const AP = path.join(__dirname, '..');
 const ROOT = path.resolve(AP, '..');
@@ -16,6 +17,23 @@ function walk(dir, { exts = null, excludes = [] } = {}, out = []) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, { exts, excludes }, out);
     else if (!exts || exts.includes(path.extname(e.name))) out.push(p);
+  }
+  return out;
+}
+
+// Files git would consider under root (tracked + untracked, .gitignore honoured), so build output and
+// other ignored trees are never walked. Read-only. Falls back to walk() when root is not a git work tree.
+function files(root, { exts = null, excludes = [] } = {}) {
+  const r = spawnSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], {
+    cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },
+  });
+  if (r.error || r.status !== 0) return walk(root, { exts, excludes });
+  const out = [];
+  for (const rel of new Set(r.stdout.split('\0'))) {
+    if (!rel || (exts && !exts.includes(path.extname(rel)))) continue;
+    if (rel.split('/').some((seg) => excludes.includes(seg))) continue;
+    const p = path.join(root, rel);
+    if (fs.statSync(p, { throwIfNoEntry: false })?.isFile()) out.push(p);   // skips tracked-but-deleted
   }
   return out;
 }
@@ -92,4 +110,4 @@ function runGate(gate) {
   console.log(`[${gate.name}] OK — no new violations`);
 }
 
-module.exports = { runGate, walk, hash, config, AP, ROOT };
+module.exports = { runGate, walk, files, hash, config, AP, ROOT };

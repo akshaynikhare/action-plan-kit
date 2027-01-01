@@ -17,6 +17,8 @@ The repository is the kit source, not an installed target project.
 `make test` checks script syntax, all gate selftests, integration tests and the evaluation dataset.
 The `import-cycles` selftest uses a temporary configuration for its `src/` fixture.
 Normal checks still scan the project's configured `srcDirs`.
+`no-plan-refs` lists files with a read-only `git ls-files` when the project is a git work tree, so
+gitignored paths are skipped; outside git it walks the tree with its built-in exclude list.
 CI runs the offline checks on Linux/macOS with Node.js 22 and 24. No live model calls run in CI.
 `make package` produces the installable archive and SHA256SUMS in ignored `dist/`.
 `make site` stages the explicit public-site allowlist in ignored `_site/`.
