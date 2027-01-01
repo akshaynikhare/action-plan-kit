@@ -44,6 +44,8 @@ function collect(root) {
 }
 
 function selftest({ tmp }) {
+  fs.mkdirSync(path.join(tmp, '.actionplan'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, '.actionplan', 'config.json'), '{"srcDirs":["src"]}');
   const dir = path.join(tmp, 'src');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'a.ts'), "import { b } from './b'\nexport const a = 1\n");

@@ -15,6 +15,8 @@ The repository is the kit source, not an installed target project.
 | `index.html`, `404.html`, `assets/` | Self-contained public site |
 
 `make test` checks script syntax, all gate selftests, integration tests and the evaluation dataset.
+The `import-cycles` selftest uses a temporary configuration for its `src/` fixture.
+Normal checks still scan the project's configured `srcDirs`.
 CI runs the offline checks on Linux/macOS with Node.js 22 and 24. No live model calls run in CI.
 `make package` produces the installable archive and SHA256SUMS in ignored `dist/`.
 `make site` stages the explicit public-site allowlist in ignored `_site/`.
