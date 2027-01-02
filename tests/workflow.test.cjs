@@ -78,6 +78,18 @@ test('import-cycles selftest is independent of the installed source directories'
   write(root, 'shopfloor/src/b.ts', 'export const b = 2\n');
   ok(run(gate, root));
 });
+test('no-plan-refs skips gitignored files and build output', t => {
+  const root = project(t), gate = ['node', '.actionplan/scripts/gates/no-plan-refs.cjs'];
+  write(root, 'corpus/page.js', '// AP-0001\n'); write(root, 'target/debug/gen.rs', '// AP-0002\n');
+  assert.match(fail(run(gate, root)).stderr, /corpus\/page\.js/);
+  assert.doesNotMatch(run(gate, root).stderr, /target/);
+  ok(run(['git', 'init', '-q'], root)); write(root, '.gitignore', 'corpus/\n');
+  ok(run(gate, root));
+  write(root, 'src/a.js', '// AP-0003\n');
+  assert.match(fail(run(gate, root)).stderr, /src\/a\.js/);
+  ok(run(['git', 'add', '-A'], root)); fs.rmSync(path.join(root, 'src/a.js'));
+  ok(run(gate, root));
+});
 test('claims and releases are owner checked; stage preserves locks; resume is idempotent', t => {
   const root = project(t); plan(root); ok(lock(root, 'claim'));
   fail(lock(root, 'claim', 1, 'intruder')); fail(lock(root, 'release', 1, 'intruder'));
